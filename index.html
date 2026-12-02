@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="A simple, friendly way to practice spelling words.">
+  <title>Spell &amp; Study</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20233a;
+      --muted: #73778e;
+      --purple: #6658d3;
+      --purple-dark: #5143bd;
+      --lavender: #f0edff;
+      --line: #e8e9f1;
+      --green: #23845b;
+      --red: #c44855;
+      --surface: #fff;
+      --shadow: 0 18px 55px rgba(37, 39, 75, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 18px;
+      background: radial-gradient(ellipse at 50% -10%, #e8e4ff 0, transparent 42%), #f6f7fb;
+      color: var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    }
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(100%, 720px); margin: 0 auto; }
+    header { display: flex; align-items: center; gap: 12px; margin: 6px 0 24px; }
+    .logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 15px; background: var(--purple); color: white; font-size: 23px; box-shadow: 0 7px 16px #6658d344; }
+    h1 { margin: 0; font-size: 21px; letter-spacing: -.5px; }
+    header p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .card { padding: clamp(22px, 5vw, 36px); border: 1px solid #ffffff; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+    .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 9px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.3px; }
+    .hint { margin: 0; color: var(--muted); font-size: 13px; }
+    textarea {
+      display: block; width: 100%; min-height: 150px; resize: vertical; padding: 15px 16px;
+      border: 1px solid var(--line); border-radius: 14px; outline: 0; color: var(--ink); background: #fcfcfe; line-height: 1.7;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    textarea:focus, input:focus { border-color: #9c92ed; box-shadow: 0 0 0 4px #6658d31a; }
+    .saved-note { min-height: 20px; margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .primary, .secondary, .quiet {
+      min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; font-weight: 700;
+      transition: transform .15s, background .15s, box-shadow .15s;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:focus-visible { outline: 3px solid #a9a0ff; outline-offset: 3px; }
+    .primary { color: white; background: var(--purple); box-shadow: 0 5px 12px #6658d333; }
+    .primary:hover { background: var(--purple-dark); }
+    .primary:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+    .secondary { color: var(--purple-dark); background: var(--lavender); }
+    .quiet { min-height: 38px; color: var(--muted); background: transparent; padding: 0 10px; }
+    .start-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; }
+    .shuffle-option { display: inline-flex; align-items: center; gap: 8px; color: #55596f; font-size: 14px; }
+    .shuffle-option input { width: 17px; height: 17px; accent-color: var(--purple); }
+    .study { margin-top: 20px; }
+    .study-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .progress-label { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 20px; background: #eeeff5; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8579ed, #6153d0); transition: width .3s ease; }
+    .prompt { padding: 24px 12px 20px; text-align: center; }
+    .prompt-icon { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 15px; border-radius: 22px; background: var(--lavender); font-size: 30px; }
+    .prompt h2 { font-size: 23px; }
+    .prompt p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    .sound-row { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 18px; }
+    .speaker { display: inline-grid; place-items: center; width: 49px; height: 49px; border: 0; border-radius: 50%; color: white; background: var(--purple); font-size: 21px; box-shadow: 0 5px 12px #6658d333; }
+    .sound-label { color: var(--purple-dark); font-size: 14px; font-weight: 700; }
+    .answer-form { display: flex; gap: 10px; }
+    .answer-input { flex: 1; min-width: 0; height: 50px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; outline: 0; font-size: 16px; }
+    .answer-input:disabled { color: var(--muted); background: #f8f8fb; }
+    .feedback { min-height: 26px; padding: 10px 0 0; font-size: 14px; font-weight: 650; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: var(--red); }
+    .revealed { display: none; margin-top: 12px; padding: 13px 15px; border: 1px solid #ded9ff; border-radius: 12px; background: #f8f6ff; color: var(--purple-dark); font-size: 14px; }
+    .revealed.visible { display: block; }
+    .revealed strong { font-size: 17px; }
+    .study-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+    .complete { padding: 23px 10px 10px; text-align: center; }
+    .complete .prompt-icon { background: #e8f7ef; }
+    .complete h2 { font-size: 25px; }
+    .complete p { margin: 9px 0 20px; color: var(--muted); line-height: 1.6; }
+    .hidden { display: none !important; }
+    footer { margin: 18px 8px 0; color: #85889c; text-align: center; font-size: 12px; }
+    @media (max-width: 520px) {
+      body { padding: 20px 12px; }
+      header { margin-top: 0; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .start-row { align-items: flex-start; flex-direction: column; }
+      .start-row .primary { width: 100%; }
+      .answer-form { flex-wrap: wrap; }
+      .answer-input { flex-basis: 100%; }
+      .answer-form .primary { width: 100%; }
+      .study-actions { align-items: stretch; }
+      .study-actions button { flex: 1; padding-inline: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo" aria-hidden="true">Aa</div>
+      <div><h1>Spell &amp; Study</h1><p>Your words, your pace. You’ve got this!</p></div>
+    </header>
+
+    <section class="card" aria-labelledby="words-heading">
+      <div class="section-heading">
+        <h2 id="words-heading">Your spelling words</h2>
+        <p class="hint">Type or paste one word on each line.</p>
+      </div>
+      <textarea id="word-list" placeholder="because&#10;friend&#10;beautiful&#10;different" aria-label="Spelling words, one per line"></textarea>
+      <p class="saved-note" id="saved-note" aria-live="polite">Your word list is saved in this browser.</p>
+      <div class="start-row">
+        <label class="shuffle-option"><input id="shuffle" type="checkbox" checked> Mix up my words</label>
+        <button class="primary" id="start-button" type="button">Start studying <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="card study hidden" id="study-card" aria-label="Spelling practice">
+      <div id="practice-view">
+        <div class="study-top">
+          <span class="progress-label" id="progress-label">Word 1 of 1</span>
+          <button class="quiet" id="restart-button" type="button" title="Start this list over">↻ Start over</button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Study progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="prompt">
+          <div class="prompt-icon" aria-hidden="true">👂</div>
+          <h2>Listen to the word</h2>
+          <p>Press the speaker, then type the spelling.</p>
+          <div class="sound-row"><button class="speaker" id="speak-button" type="button" aria-label="Say the word">🔊</button><span class="sound-label">Say it again</span></div>
+        </div>
+        <form class="answer-form" id="answer-form">
+          <input class="answer-input" id="answer-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the word you heard" aria-label="Type the spelling">
+          <button class="primary" id="check-button" type="submit">Check answer</button>
+        </form>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="revealed" id="revealed" aria-live="polite"></div>
+        <div class="study-actions">
+          <button class="secondary" id="show-button" type="button">Show spelling</button>
+          <button class="primary hidden" id="next-button" type="button">Next word →</button>
+        </div>
+      </div>
+      <div class="complete hidden" id="complete-view">
+        <div class="prompt-icon" aria-hidden="true">🎉</div>
+        <h2>Wonderful work!</h2>
+        <p id="result-text">You finished your spelling words.</p>
+        <button class="primary" id="again-button" type="button">Practice again</button>
+      </div>
+    </section>
+    <footer>Words and progress stay on this device. Speech uses your browser’s voice.</footer>
+  </main>
+
+  <script>
+    (() => {
+      const listInput = document.querySelector('#word-list');
+      const startButton = document.querySelector('#start-button');
+      const studyCard = document.querySelector('#study-card');
+      const practiceView = document.querySelector('#practice-view');
+      const completeView = document.querySelector('#complete-view');
+      const answerForm = document.querySelector('#answer-form');
+      const answerInput = document.querySelector('#answer-input');
+      const checkButton = document.querySelector('#check-button');
+      const feedback = document.querySelector('#feedback');
+      const revealed = document.querySelector('#revealed');
+      const nextButton = document.querySelector('#next-button');
+      const showButton = document.querySelector('#show-button');
+      const progressLabel = document.querySelector('#progress-label');
+      const progressFill = document.querySelector('#progress-fill');
+      const progressTrack = document.querySelector('#progress-track');
+      let words = [];
+      let current = 0;
+      let correctCount = 0;
+      let answered = false;
+
+      try {
+        listInput.value = localStorage.getItem('spell-study-words') || '';
+      } catch (_) { /* Storage may be unavailable in private browsing. */ }
+
+      listInput.addEventListener('input', () => {
+        try { localStorage.setItem('spell-study-words', listInput.value); } catch (_) { /* Keep working without storage. */ }
+      });
+
+      function parseWords() {
+        return listInput.value.split(/[\n,;]+/).map(word => word.trim()).filter(Boolean);
+      }
+
+      function shuffle(items) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        return items;
+      }
+
+      function sayWord() {
+        if (!words[current] || !('speechSynthesis' in window)) {
+          feedback.textContent = 'Speech is not available in this browser. You can still type or reveal the word.';
+          feedback.className = 'feedback bad';
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(words[current]);
+        utterance.lang = document.documentElement.lang || 'en-US';
+        utterance.rate = 0.82;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function showWord() {
+        revealed.innerHTML = `The spelling is: <strong></strong>`;
+        revealed.querySelector('strong').textContent = words[current];
+        revealed.classList.add('visible');
+        showButton.classList.add('hidden');
+      }
+
+      function renderWord() {
+        answered = false;
+        const percent = Math.round((current / words.length) * 100);
+        progressLabel.textContent = `Word ${current + 1} of ${words.length}`;
+        progressFill.style.width = `${percent}%`;
+        progressTrack.setAttribute('aria-valuenow', String(percent));
+        answerInput.value = '';
+        answerInput.disabled = false;
+        checkButton.disabled = false;
+        checkButton.textContent = 'Check answer';
+        feedback.textContent = '';
+        feedback.className = 'feedback';
+        revealed.classList.remove('visible');
+        showButton.classList.remove('hidden');
+        nextButton.classList.add('hidden');
+        answerInput.focus({ preventScroll: true });
+        sayWord();
+      }
+
+      function startStudy() {
+        const enteredWords = parseWords();
+        if (!enteredWords.length) {
+          listInput.focus();
+          document.querySelector('#saved-note').textContent = 'Add at least one word to get started.';
+          return;
+        }
+        words = document.querySelector('#shuffle').checked ? shuffle([...enteredWords]) : [...enteredWords];
+        current = 0;
+        correctCount = 0;
+        practiceView.classList.remove('hidden');
+        completeView.classList.add('hidden');
+        studyCard.classList.remove('hidden');
+        renderWord();
+        studyCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      startButton.addEventListener('click', startStudy);
+      document.querySelector('#restart-button').addEventListener('click', startStudy);
+      document.querySelector('#speak-button').addEventListener('click', sayWord);
+      showButton.addEventListener('click', showWord);
+
+      answerForm.addEventListener('submit', event => {
+        event.preventDefault();
+        if (answered) return;
+        const guess = answerInput.value.trim();
+        if (!guess) {
+          feedback.textContent = 'Type your best try first, or reveal the spelling.';
+          feedback.className = 'feedback bad';
+          answerInput.focus();
+          return;
+        }
+        answered = true;
+        const isCorrect = guess.toLocaleLowerCase() === words[current].toLocaleLowerCase();
+        if (isCorrect) {
+          correctCount++;
+          feedback.textContent = 'That’s right! Great spelling! ✨';
+          feedback.className = 'feedback good';
+        } else {
+          feedback.textContent = 'Not quite — take a look at the correct spelling below.';
+          feedback.className = 'feedback bad';
+          showWord();
+        }
+        answerInput.disabled = true;
+        checkButton.disabled = true;
+        nextButton.textContent = current === words.length - 1 ? 'See my results →' : 'Next word →';
+        nextButton.classList.remove('hidden');
+        nextButton.focus();
+      });
+
+      nextButton.addEventListener('click', () => {
+        current++;
+        if (current >= words.length) {
+          practiceView.classList.add('hidden');
+          completeView.classList.remove('hidden');
+          progressFill.style.width = '100%';
+          progressTrack.setAttribute('aria-valuenow', '100');
+          progressLabel.textContent = `${words.length} words complete`;
+          document.querySelector('#result-text').textContent = `You spelled ${correctCount} out of ${words.length} ${words.length === 1 ? 'word' : 'words'} correctly on your first try. Every try helps you learn!`;
+          return;
+        }
+        renderWord();
+      });
+
+      document.querySelector('#again-button').addEventListener('click', startStudy);
+    })();
+  </script>
+</body>
+</html>
